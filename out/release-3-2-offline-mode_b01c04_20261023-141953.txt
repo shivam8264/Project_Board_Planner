@@ -1,0 +1,72 @@
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃  BOARD REPORT                                                                        [ OPEN ]  ┃
+┃  Release 3.2 - Offline mode                                                                    ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+  Team        : Mobile Apps Crew   (admin: Kiran Desai)
+  Board ID    : brd_b01c043cede0
+  Created     : 14 Oct 2026, 14:19 UTC
+  Closed      : -   (open for 9d 0h)
+  Description : Let customers browse and edit orders without a network connection
+
+  COMPLETION ▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱   38%   3 of 8 tasks complete
+             □ To do 3   ▣ Doing 2   ■ Done 3
+
+  TASK BOARD
+  ┌───────────────────────────────┬───────────────────────────────┬───────────────────────────────┐
+  │ TO DO (3)                     │ DOING (2)                     │ DONE (3)                      │
+  ├───────────────────────────────┼───────────────────────────────┼───────────────────────────────┤
+  │ □ Crash reporting hooks       │ ▣ Offline banner UI           │ ■ Local cache schema          │
+  │   @dev                        │   @priya                      │   @kiran                      │
+  │                               │                               │                               │
+  │ □ QA test matrix              │ ▣ Image upload queue          │ ■ Sync conflict rules         │
+  │   @tanvi                      │   @sameer                     │   @arjun                      │
+  │                               │                               │                               │
+  │ □ Release notes               │                               │ ■ Background sync job         │
+  │   @priya                      │                               │   @arjun                      │
+  └───────────────────────────────┴───────────────────────────────┴───────────────────────────────┘
+
+  MEMBER WORKLOAD   (■ done  ▣ doing  □ to do)
+  Arjun Nair (@arjun)              ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  2 task(s), 2 done
+  Priya Sharma (@priya)            ▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣□□□□□□□□□□□□□□□  2 task(s), 0 done
+  Kiran Desai (@kiran)             ■■■■■■■■■■■■■■■                 1 task(s), 1 done
+  Sameer Joshi (@sameer)           ▣▣▣▣▣▣▣▣▣▣▣▣▣▣▣                 1 task(s), 0 done
+  Dev Malhotra (@dev)              □□□□□□□□□□□□□□□                 1 task(s), 0 done
+  Tanvi Kulkarni (@tanvi)          □□□□□□□□□□□□□□□                 1 task(s), 0 done
+
+  TASK LIST
+    #  Task                           Assignee           Status       Created       Cycle time
+  ────────────────────────────────────────────────────────────────────────────────────────────
+    1  Local cache schema             Kiran Desai        COMPLETE     15 Oct 11:19  8d 3h     
+       └ Design the on-device SQLite tables for offline data
+    2  Sync conflict rules            Arjun Nair         COMPLETE     16 Oct 11:19  7d 3h     
+       └ Decide last-write-wins vs merge per entity
+    3  Background sync job            Arjun Nair         COMPLETE     17 Oct 11:19  6d 3h     
+       └ Retry queued changes when the network returns
+    4  Offline banner UI              Priya Sharma       IN_PROGRESS  18 Oct 11:19  5d 3h+    
+       └ Show connection state and pending change count
+    5  Image upload queue             Sameer Joshi       IN_PROGRESS  19 Oct 11:19  4d 3h+    
+       └ Queue photos taken offline and upload later
+    6  Crash reporting hooks          Dev Malhotra       OPEN         20 Oct 11:19  3d 3h+    
+       └ Capture sync failures with device context
+    7  QA test matrix                 Tanvi Kulkarni     OPEN         21 Oct 11:19  2d 3h+    
+       └ Airplane mode, flaky 3G and app-kill scenarios
+    8  Release notes                  Priya Sharma       OPEN         22 Oct 11:19  1d 3h+    
+       └ Summarise offline mode for the store listing
+
+  ACTIVITY LOG (latest 12 of 16)
+  23 Oct 2026 14:19  │  Local cache schema moved to COMPLETE (@kiran)
+  23 Oct 2026 14:19  │  Sync conflict rules moved to COMPLETE (@arjun)
+  23 Oct 2026 14:19  │  Background sync job moved to COMPLETE (@arjun)
+  23 Oct 2026 14:19  │  Local cache schema moved to IN PROGRESS (@kiran)
+  23 Oct 2026 14:19  │  Sync conflict rules moved to IN PROGRESS (@arjun)
+  23 Oct 2026 14:19  │  Background sync job moved to IN PROGRESS (@arjun)
+  23 Oct 2026 14:19  │  Offline banner UI moved to IN PROGRESS (@priya)
+  23 Oct 2026 14:19  │  Image upload queue moved to IN PROGRESS (@sameer)
+  22 Oct 2026 11:19  │  Release notes created (@priya)
+  21 Oct 2026 11:19  │  QA test matrix created (@tanvi)
+  20 Oct 2026 11:19  │  Crash reporting hooks created (@dev)
+  19 Oct 2026 11:19  │  Image upload queue created (@sameer)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Report generated by Project Board Planner on 23 Oct 2026, 14:19 UTC

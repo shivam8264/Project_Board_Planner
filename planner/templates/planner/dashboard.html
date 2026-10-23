@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Board Planner</title>
+<style>
+  :root {
+    --bg: #eef4f3; --panel: #ffffff; --ink: #14302c; --muted: #5f7471; --line: #d6e3e0;
+    --accent: #0f8b7d; --accent-ink: #ffffff; --open: #7b8fa6; --prog: #d9822b; --done: #2e9d5b;
+    --head: #0d3b36; --head-ink: #e6f4f1;
+    --danger: #d64545; --shadow: 0 1px 2px rgba(20,25,40,.06), 0 2px 8px rgba(20,25,40,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1a19; --panel: #172423; --ink: #e3efed; --muted: #94aaa6; --line: #263836;
+            --accent: #2fbfae; --shadow: none; --head: #0a2522; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: var(--head); color: var(--head-ink); }
+  header a { color: var(--head-ink); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: .3px; font-weight: 700; }
+  header .tag { color: var(--head-ink); opacity: .7; font-size: 12px; }
+  header .spacer { flex: 1; }
+  .layout { display: grid; grid-template-columns: 1fr 280px; min-height: calc(100vh - 56px); }
+  aside { order: 2; border-left: 1px solid var(--line); padding: 18px; background: var(--panel); }
+  main { padding: 20px; overflow-x: auto; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  .list button.item { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .list button.item:hover { background: var(--bg); }
+  .list button.item.active { background: var(--accent); color: var(--accent-ink); }
+  .list .sub { font-size: 12px; opacity: .75; }
+  form.inline { display: grid; gap: 6px; margin-top: 6px; }
+  input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; }
+  textarea { resize: vertical; min-height: 54px; }
+  button.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 12px; border-radius: 7px; cursor: pointer; font: inherit; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.btn.danger { color: var(--danger); }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  .tabs button.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .board-head { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+  .board-head .meta { flex: 1; min-width: 240px; }
+  .board-head h3 { margin: 0 0 4px; font-size: 19px; }
+  .muted { color: var(--muted); }
+  .bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; display: flex; margin-top: 10px; }
+  .bar span { display: block; height: 100%; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .kanban { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+  .col { background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 12px; min-height: 160px; }
+  .col h4 { margin: 0 0 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .card { border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line)); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: var(--panel); box-shadow: var(--shadow); }
+  .card .title { font-weight: 600; }
+  .card .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .card .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .avatar { width: 24px; height: 24px; border-radius: 6px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; }
+  .card .foot .who { flex: 1; font-size: 12px; color: var(--muted); }
+  .card .foot button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; padding: 2px 8px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .placeholder { text-align: center; padding: 60px 20px; color: var(--muted); }
+  #toast { position: fixed; right: 18px; bottom: 18px; max-width: 420px; padding: 12px 14px; border-radius: 10px; color: #fff; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  #toast.err { background: var(--danger); } #toast.ok { background: var(--done); }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { order: 0; border-left: 0; border-bottom: 1px solid var(--line); } .kanban, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Project Board Planner</h1><span class="tag">Plan · Track · Deliver</span>
+  <span class="spacer"></span>
+  <a class="tag" href="/api">REST API</a>
+</header>
+
+<div class="layout">
+  <aside>
+    <h2>Teams</h2>
+    <div class="list" id="teamList"></div>
+    <form class="inline" id="teamForm">
+      <input name="name" placeholder="Team name" maxlength="64" required>
+      <select name="admin" id="adminSelect" required></select>
+      <button class="btn">+ New team</button>
+    </form>
+
+    <h2>Members directory</h2>
+    <div class="list" id="userList"></div>
+    <form class="inline" id="userForm">
+      <input name="name" placeholder="username" maxlength="64" required>
+      <input name="display_name" placeholder="Display name" maxlength="64">
+      <button class="btn">+ New member</button>
+    </form>
+  </aside>
+
+  <main id="main"><div class="placeholder">Pick a team from the panel on the right, or create one to begin.</div></main>
+</div>
+<div id="toast"></div>
+
+<script>
+const state = { users: [], teams: [], teamId: null, boardId: null, members: [], boards: [] };
+const COLORS = { OPEN: "var(--open)", IN_PROGRESS: "var(--prog)", COMPLETE: "var(--done)" };
+const LABEL = { OPEN: "To do", IN_PROGRESS: "Doing", COMPLETE: "Done" };
+const ORDER = ["OPEN", "IN_PROGRESS", "COMPLETE"];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const initials = n => (n || "?").split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const avatar = (id, name) => `<span class="avatar" style="background:hsl(${hue(id)} 55% 48%)">${esc(initials(name))}</span>`;
+const fmt = iso => iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ? data.error.message : `HTTP ${res.status}`);
+  return data;
+}
+function toast(msg, ok = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = ok ? "ok" : "err"; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4200);
+}
+async function safely(fn, okMsg) { try { await fn(); if (okMsg) toast(okMsg, true); } catch (e) { toast(e.message); } }
+
+async function loadSidebar() {
+  [state.users, state.teams] = await Promise.all([api("GET", "/api/users"), api("GET", "/api/teams")]);
+  document.getElementById("teamList").innerHTML = state.teams.map(t =>
+    `<button class="item ${t.id === state.teamId ? "active" : ""}" data-team="${esc(t.id)}">${esc(t.name)}
+       <div class="sub">${t.member_count} member(s)</div></button>`).join("") || `<div class="empty">No teams yet</div>`;
+  document.getElementById("userList").innerHTML = state.users.map(u =>
+    `<div style="display:flex;gap:8px;align-items:center;padding:4px 2px">${avatar(u.id, u.display_name)}
+       <div>${esc(u.display_name)} <span class="muted">@${esc(u.name)}</span></div></div>`).join("") || `<div class="empty">No users yet</div>`;
+  document.getElementById("adminSelect").innerHTML = `<option value="">Admin…</option>` +
+    state.users.map(u => `<option value="${esc(u.id)}">${esc(u.display_name)}</option>`).join("");
+}
+
+async function selectTeam(teamId) {
+  state.teamId = teamId; state.boardId = null;
+  await loadSidebar();
+  [state.members, state.boards] = await Promise.all([
+    api("GET", `/api/teams/${teamId}/users`), api("GET", `/api/teams/${teamId}/boards`)]);
+  if (state.boards.length) state.boardId = state.boards[0].id;
+  await renderMain();
+}
+
+async function renderMain() {
+  const team = state.teams.find(t => t.id === state.teamId);
+  const main = document.getElementById("main");
+  if (!team) { main.innerHTML = `<div class="placeholder">Pick a team from the panel on the right, or create one to begin.</div>`; return; }
+  const board = state.boardId ? await api("GET", `/api/boards/${state.boardId}`) : null;
+  const nonMembers = state.users.filter(u => !state.members.some(m => m.id === u.id));
+
+  main.innerHTML = `
+    <div class="tabs">
+      ${state.boards.map(b => `<button data-board="${esc(b.id)}" class="${b.id === state.boardId ? "active" : ""}">${esc(b.name)}</button>`).join("")}
+      <span class="muted" style="align-self:center">${state.boards.length ? "" : "No open boards for " + esc(team.name)}</span>
+    </div>
+    ${board ? boardView(board) : ""}
+    <div class="grid2">
+      <div class="panel">
+        <h2>Start a new board</h2>
+        <form class="inline" id="boardForm">
+          <input name="name" placeholder="Board name" maxlength="64" required>
+          <textarea name="description" placeholder="Description (optional)" maxlength="128"></textarea>
+          <button class="btn primary">Create board</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Members of ${esc(team.name)} (${state.members.length}/50)</h2>
+        ${state.members.map(m => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0">${avatar(m.id, m.display_name)}
+            <div style="flex:1">${esc(m.display_name)} ${m.is_admin ? '<span class="muted">· admin</span>' : ""}</div>
+            ${m.is_admin ? "" : `<button class="btn danger" data-remove="${esc(m.id)}">Remove</button>`}</div>`).join("")}
+        <form class="inline" id="memberForm" style="grid-template-columns:1fr auto">
+          <select name="user">${nonMembers.map(u => `<option value="${esc(u.id)}">${esc(u.display_name)}</option>`).join("") || `<option value="">Everyone is a member</option>`}</select>
+          <button class="btn" ${nonMembers.length ? "" : "disabled"}>Add</button>
+        </form>
+      </div>
+    </div>`;
+}
+
+function boardView(b) {
+  const p = b.progress, open = b.status === "OPEN";
+  const seg = (n, c) => p.total ? `<span style="width:${100 * n / p.total}%;background:${c}"></span>` : "";
+  const cols = ORDER.map(s => {
+    const tasks = b.tasks.filter(t => t.status === s);
+    return `<div class="col"><h4><span class="dot" style="background:${COLORS[s]}"></span>${LABEL[s]} <span class="muted">${tasks.length}</span></h4>
+      ${tasks.map(t => card(t, open)).join("") || `<div class="empty">Nothing here</div>`}</div>`;
+  }).join("");
+  return `
+    <div class="board-head">
+      <div class="meta">
+        <h3>${esc(b.name)}</h3>
+        <div class="muted">${esc(b.description || "No description")}</div>
+        <div class="muted" style="margin-top:6px;font-size:12px">Created ${fmt(b.creation_time)} · ${p.complete}/${p.total} complete (${p.percent}%)</div>
+        <div class="bar">${seg(p.complete, COLORS.COMPLETE)}${seg(p.in_progress, COLORS.IN_PROGRESS)}${seg(p.open, COLORS.OPEN)}</div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportBtn">Download report</button>
+        <button class="btn danger" id="closeBtn">Close board</button>
+      </div>
+    </div>
+    <div class="kanban">${cols}</div>
+    <div class="panel" style="margin-top:14px">
+      <h2>New task</h2>
+      <form class="inline" id="taskForm" style="grid-template-columns:2fr 1fr auto">
+        <input name="title" placeholder="Task title" maxlength="64" required>
+        <select name="user_id">${state.members.map(m => `<option value="${esc(m.id)}">${esc(m.display_name)}</option>`).join("")}</select>
+        <button class="btn primary">Add</button>
+        <input name="description" placeholder="Description (optional)" maxlength="128" style="grid-column:1 / -1">
+      </form>
+    </div>`;
+}
+
+function card(t, open) {
+  const i = ORDER.indexOf(t.status);
+  return `<div class="card" style="--c:${COLORS[t.status]}">
+    <div class="title">${esc(t.title)}</div>
+    ${t.description ? `<div class="desc">${esc(t.description)}</div>` : ""}
+    <div class="foot">${avatar(t.user_id, t.user_display_name)}<span class="who">${esc(t.user_display_name)}</span>
+      ${open && i > 0 ? `<button title="Move back" data-move="${esc(t.id)}" data-to="${ORDER[i - 1]}">◀</button>` : ""}
+      ${open && i < 2 ? `<button title="Move forward" data-move="${esc(t.id)}" data-to="${ORDER[i + 1]}">▶</button>` : ""}
+    </div></div>`;
+}
+
+const formData = f => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v !== ""));
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-team],[data-board],[data-move],[data-remove],#exportBtn,#closeBtn");
+  if (!el) return;
+  if (el.dataset.team) return safely(() => selectTeam(el.dataset.team));
+  if (el.dataset.board) { state.boardId = el.dataset.board; return safely(renderMain); }
+  if (el.dataset.move) return safely(async () => { await api("PATCH", `/api/tasks/${el.dataset.move}`, { status: el.dataset.to }); await renderMain(); });
+  if (el.dataset.remove) return safely(async () => {
+    await api("DELETE", `/api/teams/${state.teamId}/users`, { users: [el.dataset.remove] }); await selectTeam(state.teamId); }, "Member removed");
+  if (el.id === "exportBtn") return safely(async () => {
+    const { out_file } = await api("POST", `/api/boards/${state.boardId}/export`); window.open(`/exports/${out_file}`, "_blank"); }, "Board exported to out/");
+  if (el.id === "closeBtn") return safely(async () => {
+    await api("POST", `/api/boards/${state.boardId}/close`); await selectTeam(state.teamId); }, "Board closed");
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, d = formData(f);
+  const actions = {
+    userForm: async () => { await api("POST", "/api/users", d); f.reset(); await loadSidebar(); },
+    teamForm: async () => { const { id } = await api("POST", "/api/teams", d); f.reset(); await selectTeam(id); },
+    boardForm: async () => { const { id } = await api("POST", `/api/teams/${state.teamId}/boards`, d); await selectTeam(state.teamId); state.boardId = id; await renderMain(); },
+    memberForm: async () => { await api("POST", `/api/teams/${state.teamId}/users`, { users: [d.user] }); await selectTeam(state.teamId); },
+    taskForm: async () => { await api("POST", `/api/boards/${state.boardId}/tasks`, d); await renderMain(); },
+  };
+  if (actions[f.id]) safely(actions[f.id]);
+});
+
+safely(async () => { await loadSidebar(); if (state.teams.length) await selectTeam(state.teams[0].id); });
+</script>
+</body>
+</html>
